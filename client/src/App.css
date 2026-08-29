@@ -1387,3 +1387,30 @@ button {
 .description-box p {
   line-height: 1.6;
 }
+
+/* Improve comments section */
+.comments-section {
+  margin-top: 30px;
+}
+
+.comment-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.comment-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.comment-text {
+  line-height: 1.5;
+}
+
+/* Improve video thumbnail appearance */
+.thumbnail {
+  transition: transform 0.25s ease;
+}
+
+.video-card:hover .thumbnail {
+  transform: scale(1.02);
+}
