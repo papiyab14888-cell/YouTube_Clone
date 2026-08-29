@@ -1269,3 +1269,22 @@ button {
   transform: translateY(-5px);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
+
+/* Enhanced search bar */
+.search-box input {
+  transition: all 0.25s ease;
+}
+
+.search-box input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.search-box button {
+  transition: transform 0.2s ease;
+}
+
+.search-box button:hover {
+  transform: scale(1.08);
+}
