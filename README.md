@@ -162,3 +162,11 @@ The application was tested for the major user flows including:
 - Channel management
 - Video CRUD operations
 - Responsive layout
+
+## 📋 API Testing
+
+The backend APIs were tested to verify authentication, video management,
+comment management, channel operations, and protected routes.
+
+Testing confirmed successful communication between the React frontend,
+Express backend, and MongoDB database.
