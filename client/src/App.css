@@ -1463,3 +1463,16 @@ button {
     padding: 8px;
   }
 }
+
+/* Final UI polish */
+button {
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+img {
+  max-width: 100%;
+}
