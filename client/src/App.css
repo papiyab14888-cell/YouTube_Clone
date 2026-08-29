@@ -1288,3 +1288,18 @@ button {
 .search-box button:hover {
   transform: scale(1.08);
 }
+
+/* Enhanced category buttons */
+.categories button {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.categories button:hover {
+  transform: translateY(-2px);
+}
+
+.categories button.active {
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
