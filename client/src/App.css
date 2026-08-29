@@ -1423,3 +1423,12 @@ button {
   transform: scale(1.08);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
+/* Polish authentication cards */
+.login-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.login-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
