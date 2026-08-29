@@ -1370,3 +1370,20 @@ button {
 .watch-actions button:active {
   transform: scale(0.97);
 }
+
+/* Improve video description */
+.description-box {
+  transition: box-shadow 0.25s ease;
+}
+
+.description-box:hover {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+}
+
+.description-box h3 {
+  margin-bottom: 10px;
+}
+
+.description-box p {
+  line-height: 1.6;
+}
