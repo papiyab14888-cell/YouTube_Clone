@@ -1432,3 +1432,18 @@ button {
   transform: translateY(-3px);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
 }
+
+/* Improve form input focus */
+.login-card input,
+.login-card textarea,
+.login-card select {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-card input:focus,
+.login-card textarea:focus,
+.login-card select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+}
