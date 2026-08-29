@@ -1,38 +1,101 @@
 # ▶ PapiyaTube - YouTube Clone
 
-A full-stack YouTube Clone built using the MERN stack.
+A full-stack YouTube Clone built using the MERN stack. PapiyaTube allows
+users to register and log in securely, browse videos, search and filter
+videos, watch videos, interact using Like/Dislike, post comments, and
+manage their own channel videos.
+
+---
 
 ## 🚀 Features
 
+### 🔐 User Authentication
+
 - User Registration
 - User Login
+- Username, Email and Password validation
 - JWT Authentication
-- Protected Routes
-- Create Channel
-- View My Channel
-- Create Videos
-- Display Videos
-- Search Videos
-- Category Filtering
-- Video Playback
-- View Counter
-- Like Videos
-- Dislike Videos
-- Share Video
-- Save Video
-- Edit Videos
-- Delete Videos
-- Responsive UI
+- Protected backend routes
+- Secure token-based access
+
+### 🏠 Home Page
+
+- YouTube-style header
+- Hamburger menu and sidebar
+- Recommended video grid
+- Video thumbnails
+- Video title
+- Channel name
+- View count
+- Category filter buttons
+- Responsive layout
+
+### 🔎 Search and Filtering
+
+- Search videos by title
+- Category-based filtering
+- Technology
+- Education
+- Music
+- Gaming
+- Sports
+- News
+- All Videos
+
+### ▶️ Video Player
+
+- Video playback
+- Video title
+- Video description
+- Channel name
+- View counter
+- Like button
+- Dislike button
+- Share button
+- Save button
+
+### 💬 Comments
+
+Users can:
+
+- Add comments
+- View comments
+- Edit comments
+- Delete comments
+
+Comments are stored in MongoDB and associated with the selected video.
+
+### 📺 Channel Management
+
+- Create channel
+- View channel information
+- Display uploaded videos
+- Create videos
+- Read/view videos
+- Edit videos
+- Delete videos
+
+### 📱 Responsive Design
+
+The application is designed to work across:
+
+- Desktop
+- Tablet
+- Mobile
+
+---
 
 ## 🛠️ Technologies Used
 
 ### Frontend
+
 - React
 - Vite
 - JavaScript
 - CSS
 
 ### Backend
+
 - Node.js
 - Express.js
 - MongoDB
@@ -40,9 +103,40 @@ A full-stack YouTube Clone built using the MERN stack.
 - JWT
 - CORS
 
+### Development Tools
+
+- Git
+- GitHub
+- Postman / API testing
+
+---
+
 ## 📁 Project Structure
 
 ```text
 YouTube_Clone
+│
 ├── client
-└── server
+│   ├── src
+│   │   ├── App.jsx
+│   │   ├── Channel.jsx
+│   │   ├── CreateVideo.jsx
+│   │   ├── Login.jsx
+│   │   ├── Register.jsx
+│   │   ├── App.css
+│   │   └── ...
+│   │
+│   ├── package.json
+│   └── vite.config.js
+│
+├── server
+│   ├── controllers
+│   ├── middleware
+│   ├── models
+│   ├── routes
+│   ├── .env
+│   ├── server.js
+│   └── package.json
+│
+├── .gitignore
+└── README.md
