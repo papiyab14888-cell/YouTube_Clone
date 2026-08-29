@@ -1414,3 +1414,12 @@ button {
 .video-card:hover .thumbnail {
   transform: scale(1.02);
 }
+/* Improve channel avatar */
+.channel-avatar {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.channel-avatar:hover {
+  transform: scale(1.08);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
