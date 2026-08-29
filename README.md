@@ -179,3 +179,10 @@ Sensitive environment variables such as the MongoDB connection string
 and JWT secret are excluded from version control using `.gitignore`.
 
 Protected routes require a valid authentication token.
+
+## 🎨 Frontend
+
+The frontend is developed with React and Vite.
+
+It provides the user interface for authentication, video browsing,
+search and filtering, video playback, comments, and channel management.
