@@ -1327,3 +1327,13 @@ button {
   opacity: 0.75;
   font-size: 13px;
 }
+
+/* Improve sidebar buttons */
+.sidebar button {
+  transition: transform 0.2s ease, background 0.2s ease;
+  cursor: pointer;
+}
+
+.sidebar button:hover {
+  transform: translateX(4px);
+}
