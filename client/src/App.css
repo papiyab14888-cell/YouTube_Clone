@@ -1303,3 +1303,12 @@ button {
   font-weight: 700;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
+/* Improve video title appearance */
+.video-card h2 {
+  line-height: 1.4;
+  transition: color 0.2s ease;
+}
+
+.video-card:hover h2 {
+  color: #667eea;
+}
