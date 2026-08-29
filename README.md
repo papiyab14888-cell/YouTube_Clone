@@ -144,3 +144,7 @@ YouTube_Clone
 ## 🎥 Demo Video
 
 [▶️ Watch PapiyaTube Demo](https://youtu.be/Mv9S17s8k5w)
+
+## 🐙 GitHub Repository
+
+[🔗 View PapiyaTube on GitHub](https://github.com/papiyab14888-cell/YouTube_Clone)
