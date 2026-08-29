@@ -21,17 +21,22 @@ function App() {
 
   const [selectedVideo, setSelectedVideo] = useState(null);
 
+  const [comments, setComments] = useState([]);
+  const [commentText, setCommentText] = useState("");
+  const [editingCommentId, setEditingCommentId] = useState(null);
+  const [editingCommentText, setEditingCommentText] = useState("");
+  const [commentLoading, setCommentLoading] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // EDIT FORM
   const [editForm, setEditForm] = useState({
     title: "",
     description: "",
     videoUrl: "",
     thumbnailUrl: "",
     channelName: "",
-    category: "",
+    category: "Technology",
   });
 
   const categories = [
@@ -57,21 +62,48 @@ function App() {
       setLoading(true);
 
       const response = await fetch(`${API_URL}/api/videos`);
+      const data = await response.json();
 
       if (!response.ok) {
-        throw new Error("Failed to fetch videos");
+        throw new Error(data.message || "Failed to fetch videos");
       }
-
-      const data = await response.json();
 
       setVideos(data);
       setError("");
     } catch (err) {
+      console.error(err);
       setError(
         "Could not load videos. Make sure the backend is running."
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  // ==========================================
+  // GET COMMENTS
+  // ==========================================
+
+  const fetchComments = async (videoId) => {
+    try {
+      setCommentLoading(true);
+
+      const response = await fetch(
+        `${API_URL}/api/comments/${videoId}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch comments");
+      }
+
+      setComments(data);
+    } catch (error) {
+      console.error("Failed to fetch comments:", error);
+      setComments([]);
+    } finally {
+      setCommentLoading(false);
     }
   };
 
@@ -85,23 +117,150 @@ function App() {
         `${API_URL}/api/videos/${video._id}`
       );
 
-      const updatedVideo = await response.json();
+      const data = await response.json();
 
       if (!response.ok) {
-        throw new Error("Failed to open video");
+        throw new Error(data.message || "Failed to open video");
       }
 
-      setSelectedVideo(updatedVideo);
+      setSelectedVideo(data);
+      await fetchComments(video._id);
 
       setVideos((prevVideos) =>
         prevVideos.map((item) =>
-          item._id === video._id ? updatedVideo : item
+          item._id === video._id ? data : item
         )
       );
     } catch (error) {
       console.error("Failed to open video:", error);
-
       setSelectedVideo(video);
+      await fetchComments(video._id);
+    }
+  };
+
+  // ==========================================
+  // ADD COMMENT
+  // ==========================================
+
+  const handleAddComment = async (e) => {
+    e.preventDefault();
+
+    if (!commentText.trim() || !selectedVideo) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/comments/${selectedVideo._id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            text: commentText.trim(),
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || "Failed to add comment");
+        return;
+      }
+
+      setComments((prev) => [data.comment, ...prev]);
+      setCommentText("");
+    } catch (error) {
+      console.error(error);
+      alert("Could not connect to backend");
+    }
+  };
+
+  // ==========================================
+  // UPDATE COMMENT
+  // ==========================================
+
+  const handleUpdateComment = async (commentId) => {
+    if (!editingCommentText.trim()) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/comments/${commentId}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            text: editingCommentText.trim(),
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || "Failed to update comment");
+        return;
+      }
+
+      setComments((prev) =>
+        prev.map((comment) =>
+          comment._id === commentId ? data.comment : comment
+        )
+      );
+
+      setEditingCommentId(null);
+      setEditingCommentText("");
+    } catch (error) {
+      console.error(error);
+      alert("Could not connect to backend");
+    }
+  };
+
+  // ==========================================
+  // DELETE COMMENT
+  // ==========================================
+
+  const handleDeleteComment = async (commentId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this comment?"
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/comments/${commentId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || "Failed to delete comment");
+        return;
+      }
+
+      setComments((prev) =>
+        prev.filter((comment) => comment._id !== commentId)
+      );
+    } catch (error) {
+      console.error(error);
+      alert("Could not connect to backend");
     }
   };
 
@@ -140,12 +299,11 @@ function App() {
 
       setVideos((prevVideos) =>
         prevVideos.map((video) =>
-          video._id === selectedVideo._id
-            ? updated
-            : video
+          video._id === selectedVideo._id ? updated : video
         )
       );
     } catch (error) {
+      console.error(error);
       alert("Could not connect to backend");
     }
   };
@@ -185,18 +343,17 @@ function App() {
 
       setVideos((prevVideos) =>
         prevVideos.map((video) =>
-          video._id === selectedVideo._id
-            ? updated
-            : video
+          video._id === selectedVideo._id ? updated : video
         )
       );
     } catch (error) {
+      console.error(error);
       alert("Could not connect to backend");
     }
   };
 
   // ==========================================
-  // OPEN EDIT FORM
+  // OPEN EDIT VIDEO
   // ==========================================
 
   const openEditVideo = () => {
@@ -215,7 +372,7 @@ function App() {
   };
 
   // ==========================================
-  // HANDLE EDIT INPUT
+  // EDIT INPUT
   // ==========================================
 
   const handleEditChange = (e) => {
@@ -262,14 +419,13 @@ function App() {
 
       setVideos((prevVideos) =>
         prevVideos.map((video) =>
-          video._id === updatedVideo._id
-            ? updatedVideo
-            : video
+          video._id === updatedVideo._id ? updatedVideo : video
         )
       );
 
       setShowEditVideo(false);
     } catch (error) {
+      console.error(error);
       alert("Could not connect to backend");
     }
   };
@@ -279,13 +435,14 @@ function App() {
   // ==========================================
 
   const filteredVideos = videos.filter((video) => {
-    const matchesSearch = video.title
+    const title = video.title || "";
+
+    const matchesSearch = title
       .toLowerCase()
       .includes(search.toLowerCase());
 
     const matchesCategory =
-      category === "All" ||
-      video.category === category;
+      category === "All" || video.category === category;
 
     return matchesSearch && matchesCategory;
   });
@@ -309,15 +466,13 @@ function App() {
           localStorage.setItem("token", newToken);
           setToken(newToken);
         }}
-        onShowRegister={() =>
-          setShowRegister(true)
-        }
+        onShowRegister={() => setShowRegister(true)}
       />
     );
   }
 
   // ==========================================
-  // MY CHANNEL
+  // CHANNEL PAGE
   // ==========================================
 
   if (showChannel) {
@@ -330,7 +485,7 @@ function App() {
   }
 
   // ==========================================
-  // CREATE VIDEO
+  // CREATE VIDEO PAGE
   // ==========================================
 
   if (showCreateVideo) {
@@ -352,20 +507,15 @@ function App() {
   if (showEditVideo) {
     return (
       <div className="login-page">
-
         <div
           className="login-card"
           style={{ maxWidth: "650px" }}
         >
-
           <h1>✏️ Edit Video</h1>
 
-          <p>
-            Update your video information
-          </p>
+          <p>Update your video information</p>
 
           <form onSubmit={handleUpdateVideo}>
-
             <input
               type="text"
               name="title"
@@ -430,29 +580,12 @@ function App() {
                 fontSize: "15px",
               }}
             >
-              <option value="Technology">
-                Technology
-              </option>
-
-              <option value="Education">
-                Education
-              </option>
-
-              <option value="Music">
-                Music
-              </option>
-
-              <option value="Gaming">
-                Gaming
-              </option>
-
-              <option value="Sports">
-                Sports
-              </option>
-
-              <option value="News">
-                News
-              </option>
+              <option value="Technology">Technology</option>
+              <option value="Education">Education</option>
+              <option value="Music">Music</option>
+              <option value="Gaming">Gaming</option>
+              <option value="Sports">Sports</option>
+              <option value="News">News</option>
             </select>
 
             <button type="submit">
@@ -461,20 +594,13 @@ function App() {
 
             <button
               type="button"
-              onClick={() =>
-                setShowEditVideo(false)
-              }
-              style={{
-                background: "#777",
-              }}
+              onClick={() => setShowEditVideo(false)}
+              style={{ background: "#777" }}
             >
               ← Cancel
             </button>
-
           </form>
-
         </div>
-
       </div>
     );
   }
@@ -488,39 +614,34 @@ function App() {
       <div className="app">
 
         <header className="header">
-
           <div className="logo">
             ☰ <span>▶ PapiyaTube</span>
           </div>
 
           <div className="search-box">
-
             <input
               type="text"
               placeholder="Search videos..."
               value={search}
-              onChange={(e) =>
-                setSearch(e.target.value)
-              }
+              onChange={(e) => setSearch(e.target.value)}
             />
 
             <button>🔍</button>
-
           </div>
 
           <div className="user-area">
             👤
           </div>
-
         </header>
 
         <main className="watch-page">
 
           <button
             className="back-button"
-            onClick={() =>
-              setSelectedVideo(null)
-            }
+            onClick={() => {
+              setSelectedVideo(null);
+              setComments([]);
+            }}
           >
             ← Back to videos
           </button>
@@ -528,20 +649,15 @@ function App() {
           <div className="player-container">
 
             {selectedVideo.videoUrl ? (
-
               <video
                 className="video-player"
                 controls
                 src={selectedVideo.videoUrl}
               >
-                Your browser does not support
-                video playback.
+                Your browser does not support video playback.
               </video>
-
             ) : (
-
               <div className="video-placeholder">
-
                 <img
                   src={selectedVideo.thumbnailUrl}
                   alt={selectedVideo.title}
@@ -550,9 +666,7 @@ function App() {
                 <p>
                   Video URL is not available yet.
                 </p>
-
               </div>
-
             )}
 
           </div>
@@ -579,19 +693,15 @@ function App() {
             </button>
 
             <button onClick={handleDislike}>
-              👎 Dislike (
-              {selectedVideo.dislikes || 0})
+              👎 Dislike ({selectedVideo.dislikes || 0})
             </button>
 
             <button
               onClick={() => {
-                navigator.clipboard.writeText(
-                  window.location.href
-                );
-
-                alert(
-                  "🔗 Video link copied!"
-                );
+                navigator.clipboard
+                  .writeText(window.location.href)
+                  .then(() => alert("🔗 Video link copied!"))
+                  .catch(() => alert("Could not copy link"));
               }}
             >
               🔗 Share
@@ -599,15 +709,11 @@ function App() {
 
             <button
               onClick={() =>
-                alert(
-                  "💾 Video saved successfully!"
-                )
+                alert("💾 Video saved successfully!")
               }
             >
               💾 Save
             </button>
-
-            {/* EDIT BUTTON */}
 
             <button
               onClick={openEditVideo}
@@ -623,6 +729,8 @@ function App() {
 
           </div>
 
+          {/* DESCRIPTION */}
+
           <div className="description-box">
 
             <h3>📝 Description</h3>
@@ -631,6 +739,148 @@ function App() {
               {selectedVideo.description ||
                 "No description available for this video."}
             </p>
+
+          </div>
+
+          {/* ==========================================
+              COMMENTS SECTION
+          ========================================== */}
+
+          <div className="comments-section">
+
+            <h2>💬 Comments</h2>
+
+            <form
+              onSubmit={handleAddComment}
+              className="comment-form"
+            >
+
+              <input
+                type="text"
+                placeholder="Add a comment..."
+                value={commentText}
+                onChange={(e) =>
+                  setCommentText(e.target.value)
+                }
+                required
+              />
+
+              <button type="submit">
+                💬 Comment
+              </button>
+
+            </form>
+
+            {commentLoading && (
+              <p>Loading comments...</p>
+            )}
+
+            {!commentLoading &&
+              comments.length === 0 && (
+                <p className="no-comments">
+                  No comments yet. Be the first to comment! 😊
+                </p>
+              )}
+
+            {!commentLoading &&
+              comments.map((comment) => (
+
+                <div
+                  className="comment-card"
+                  key={comment._id}
+                >
+
+                  <div className="comment-header">
+
+                    <strong>
+                      👤{" "}
+                      {comment.user?.username ||
+                        comment.user?.email ||
+                        "User"}
+                    </strong>
+
+                  </div>
+
+                  {editingCommentId !== comment._id ? (
+
+                    <>
+                      <p className="comment-text">
+                        {comment.text}
+                      </p>
+
+                      <div className="comment-actions">
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCommentId(
+                              comment._id
+                            );
+
+                            setEditingCommentText(
+                              comment.text
+                            );
+                          }}
+                        >
+                          ✏️ Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleDeleteComment(
+                              comment._id
+                            )
+                          }
+                        >
+                          🗑️ Delete
+                        </button>
+
+                      </div>
+                    </>
+
+                  ) : (
+
+                    <div className="edit-comment">
+
+                      <input
+                        type="text"
+                        value={editingCommentText}
+                        onChange={(e) =>
+                          setEditingCommentText(
+                            e.target.value
+                          )
+                        }
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateComment(
+                            comment._id
+                          )
+                        }
+                      >
+                        💾 Save
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingCommentId(null);
+                          setEditingCommentText("");
+                        }}
+                      >
+                        Cancel
+                      </button>
+
+                    </div>
+
+                  )}
+
+                </div>
+
+              ))}
 
           </div>
 
@@ -659,9 +909,7 @@ function App() {
             type="text"
             placeholder="Search videos..."
             value={search}
-            onChange={(e) =>
-              setSearch(e.target.value)
-            }
+            onChange={(e) => setSearch(e.target.value)}
           />
 
           <button>🔍</button>
@@ -708,17 +956,13 @@ function App() {
           </button>
 
           <button
-            onClick={() =>
-              setShowChannel(true)
-            }
+            onClick={() => setShowChannel(true)}
           >
             📺 My Channel
           </button>
 
           <button
-            onClick={() =>
-              setShowCreateVideo(true)
-            }
+            onClick={() => setShowCreateVideo(true)}
           >
             🎬 Create Video
           </button>
@@ -733,9 +977,7 @@ function App() {
 
         <section className="content">
 
-          <h1>
-            Recommended Videos
-          </h1>
+          <h1>Recommended Videos</h1>
 
           {/* CATEGORIES */}
 
@@ -746,13 +988,9 @@ function App() {
               <button
                 key={item}
                 className={
-                  category === item
-                    ? "active"
-                    : ""
+                  category === item ? "active" : ""
                 }
-                onClick={() =>
-                  setCategory(item)
-                }
+                onClick={() => setCategory(item)}
               >
                 {item}
               </button>
@@ -779,81 +1017,68 @@ function App() {
 
           {/* VIDEO GRID */}
 
-          {!loading &&
-            !error && (
+          {!loading && !error && (
 
-              <div className="video-grid">
+            <div className="video-grid">
 
-                {filteredVideos.length > 0 ? (
+              {filteredVideos.length > 0 ? (
 
-                  filteredVideos.map(
-                    (video) => (
+                filteredVideos.map((video) => (
 
-                      <article
-                        className="video-card"
-                        key={video._id}
-                        onClick={() =>
-                          openVideo(video)
-                        }
-                      >
+                  <article
+                    className="video-card"
+                    key={video._id}
+                    onClick={() => openVideo(video)}
+                  >
 
-                        <img
-                          src={
-                            video.thumbnailUrl
-                          }
-                          alt={video.title}
-                          className="thumbnail"
-                        />
+                    <img
+                      src={video.thumbnailUrl}
+                      alt={video.title}
+                      className="thumbnail"
+                    />
 
-                        <div className="video-info">
+                    <div className="video-info">
 
-                          <div className="channel-avatar">
+                      <div className="channel-avatar">
+                        {video.channelName
+                          ?.charAt(0)
+                          .toUpperCase()}
+                      </div>
 
-                            {video.channelName
-                              ?.charAt(0)
-                              .toUpperCase()}
+                      <div>
 
-                          </div>
+                        <h2>
+                          {video.title}
+                        </h2>
 
-                          <div>
+                        <p className="channel">
+                          📺 {video.channelName}
+                        </p>
 
-                            <h2>
-                              {video.title}
-                            </h2>
+                        <p className="details">
+                          👁 {video.views || 0} views •{" "}
+                          {video.category}
+                        </p>
 
-                            <p className="channel">
-                              📺{" "}
-                              {video.channelName}
-                            </p>
+                      </div>
 
-                            <p className="details">
-                              👁{" "}
-                              {video.views ||
-                                0}{" "}
-                              views •{" "}
-                              {video.category}
-                            </p>
+                    </div>
 
-                          </div>
+                  </article>
 
-                        </div>
+                ))
 
-                      </article>
+              ) : (
 
-                    )
-                  )
+                <p className="message">
+                  No videos found.
+                </p>
 
-                ) : (
+              )}
 
-                  <p className="message">
-                    No videos found.
-                  </p>
+            </div>
 
-                )}
-
-              </div>
-
-            )}
+          )}
 
         </section>
 
