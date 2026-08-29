@@ -1337,3 +1337,21 @@ button {
 .sidebar button:hover {
   transform: translateX(4px);
 }
+
+/* Improve header appearance */
+.header {
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.logo {
+  font-weight: 700;
+}
+
+.logo span {
+  transition: transform 0.2s ease;
+  display: inline-block;
+}
+
+.logo span:hover {
+  transform: scale(1.03);
+}
