@@ -1355,3 +1355,18 @@ button {
 .logo span:hover {
   transform: scale(1.03);
 }
+
+/* Improve watch page action buttons */
+.watch-actions button {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.watch-actions button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.15);
+}
+
+.watch-actions button:active {
+  transform: scale(0.97);
+}
