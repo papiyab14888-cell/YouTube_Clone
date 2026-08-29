@@ -1446,4 +1446,20 @@ button {
   outline: none;
   border-color: #667eea;
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+} 
+
+/* Improve mobile video card layout */
+@media (max-width: 600px) {
+  .video-card {
+    border-radius: 12px;
+  }
+
+  .thumbnail {
+    width: 100%;
+    height: auto;
+  }
+
+  .video-info {
+    padding: 8px;
+  }
 }
