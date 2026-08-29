@@ -170,3 +170,12 @@ comment management, channel operations, and protected routes.
 
 Testing confirmed successful communication between the React frontend,
 Express backend, and MongoDB database.
+
+## 🔐 Security
+
+JWT authentication is used to protect user-specific operations.
+
+Sensitive environment variables such as the MongoDB connection string
+and JWT secret are excluded from version control using `.gitignore`.
+
+Protected routes require a valid authentication token.
