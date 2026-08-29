@@ -1312,3 +1312,18 @@ button {
 .video-card:hover h2 {
   color: #667eea;
 }
+/* Improve video information spacing */
+.video-info {
+  gap: 12px;
+}
+
+.video-info .channel,
+.video-info .details {
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
+.video-info .details {
+  opacity: 0.75;
+  font-size: 13px;
+}
