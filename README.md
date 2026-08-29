@@ -148,3 +148,17 @@ YouTube_Clone
 ## 🐙 GitHub Repository
 
 [🔗 View PapiyaTube on GitHub](https://github.com/papiyab14888-cell/YouTube_Clone)
+
+## 🧪 Testing
+
+The application was tested for the major user flows including:
+
+- User registration and login
+- JWT-protected operations
+- Video browsing and playback
+- Search and category filtering
+- Like and dislike functionality
+- Comment CRUD operations
+- Channel management
+- Video CRUD operations
+- Responsive layout
